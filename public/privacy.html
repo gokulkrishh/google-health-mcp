@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Privacy Policy · Google Health MCP</title>
+<meta name="description" content="How this Google Health MCP server collects, uses, stores and shares Google user data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000; --surface: #0a0a0a; --border: #1f1f1f; --border-strong: #2e2e2e;
+    --fg: #ededed; --muted: #a1a1a1; --subtle: #6e6e6e;
+    --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  header { border-bottom: 1px solid var(--border); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--fg); text-decoration: none; }
+  main { padding: 56px 0 80px; }
+  h1 { font-weight: 500; font-size: clamp(32px, 6vw, 44px); letter-spacing: -.03em; line-height: 1.1; margin: 0 0 12px; }
+  h2 { font-weight: 500; font-size: 20px; letter-spacing: -.01em; margin: 40px 0 10px; }
+  p, li { color: var(--muted); }
+  p { margin: 0 0 14px; }
+  ul { padding-left: 20px; margin: 0 0 14px; }
+  li { margin: 6px 0; }
+  b, strong { color: var(--fg); font-weight: 500; }
+  a { color: var(--fg); text-decoration-color: var(--subtle); text-underline-offset: 3px; }
+  code { font-family: var(--mono); font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; color: var(--fg); overflow-wrap: anywhere; }
+  .meta { font-family: var(--mono); font-size: 13px; color: var(--subtle); margin-bottom: 32px; }
+  .note { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px; padding: 16px 18px; margin: 24px 0; }
+  .note p:last-child { margin: 0; }
+  footer { border-top: 1px solid var(--border); padding: 24px 0; font-size: 14px; color: var(--subtle); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" stroke="#ededed" stroke-width="1.5"/><path d="M5 12.5h3.2l2-4.5 3.3 8 2-3.5H19" stroke="#ededed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Google Health MCP</a>
+    <a href="/">Home</a>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Privacy Policy</h1>
+    <p class="meta">Effective 18 November 2026</p>
+
+    <p>Google Health MCP is an open-source, read-only server that lets the owner of a Fitbit or Pixel Watch ask their own AI assistant (such as Claude, ChatGPT or Grok) about their own health data. Each copy of the server is deployed by one person, for their own Google account. This page explains what the app does with Google user data. It applies to this deployment and to the source code at <a href="https://github.com/gokulkrishh/google-health-mcp" rel="noopener">github.com/gokulkrishh/google-health-mcp</a>.</p>
+
+    <div class="note">
+      <p><b>In short:</b> the app only reads your data, only when you ask your AI assistant a question, and only to answer that question. It stores no health data, shows no ads, and never sells or shares your data with anyone you didn't connect yourself.</p>
+    </div>
+
+    <h2>Who is responsible</h2>
+    <p>The person who deployed this server operates it and is its only user. The app is an unofficial community project and is not made, endorsed or supported by Google or Fitbit. Questions about the software can be raised at <a href="https://github.com/gokulkrishh/google-health-mcp/issues" rel="noopener">GitHub Issues</a>.</p>
+
+    <h2>Data the app accesses</h2>
+    <p>When you sign in with Google, you choose which of these read-only Google Health API permissions to grant. The app requests no write permissions and cannot change or delete anything in your Google account.</p>
+    <ul>
+      <li><b>Activity and fitness</b> (<code>googlehealth.activity_and_fitness.readonly</code>): steps, distance, floors, calories, Active Zone Minutes, active minutes and workouts.</li>
+      <li><b>Health metrics and measurements</b> (<code>googlehealth.health_metrics_and_measurements.readonly</code>): heart rate, resting heart rate, heart rate variability, blood oxygen, breathing rate, skin temperature, cardio fitness, weight and body measurements.</li>
+      <li><b>Sleep</b> (<code>googlehealth.sleep.readonly</code>): sleep sessions and sleep stages.</li>
+      <li><b>Profile</b> (<code>googlehealth.profile.readonly</code>): age, height and similar profile details.</li>
+      <li><b>Settings</b> (<code>googlehealth.settings.readonly</code>): units, goals, time zone and paired devices with their battery level and last sync time.</li>
+      <li><b>Location</b> (<code>googlehealth.location.readonly</code>): GPS routes of workouts recorded with GPS.</li>
+      <li><b>ECG</b> (<code>googlehealth.ecg.readonly</code>): ECG readings, if your device records them.</li>
+    </ul>
+
+    <h2>How the app uses the data</h2>
+    <p>The app reads data only when your AI assistant calls one of its tools in response to a question you asked, such as "How did I sleep last night?". It fetches the smallest amount of data that answers the question and returns it to that assistant. It does not run in the background, build profiles, use data for advertising, or use it to train any AI or machine-learning model.</p>
+    <p>Workout routes are summarized without coordinates by default. When map points are requested, points within 500 metres of a workout's start and finish are removed so that routes do not reveal where you live.</p>
+
+    <h2>What the app stores</h2>
+    <ul>
+      <li><b>Google sign-in token.</b> After you sign in, Google issues a refresh token that lets the server read your data without asking you to sign in again. It is stored in a private, access-controlled Vercel Blob store that belongs to the deployment, and it is never shown in any page, response or log.</li>
+      <li><b>No health data.</b> Health data passes through the server in memory while a request is answered and is then discarded. Nothing is written to a database, file or log.</li>
+      <li><b>Hosting logs.</b> The hosting provider, Vercel, keeps standard request logs (time, path and status code) for a limited period. They do not contain health data.</li>
+    </ul>
+
+    <h2>Who the data is shared with</h2>
+    <p>Data is sent only to the AI apps that you connect to the server yourself, using a secret access token that only you have. Once an answer reaches your AI app, that provider's own privacy policy applies to your conversation. The app does not sell, rent or transfer Google user data to anyone else, and it does not share it with advertisers, data brokers or information resellers. Data may only be disclosed beyond this if required by law.</p>
+
+    <h2>Google API Services User Data Policy</h2>
+    <p>The app's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. Data is used only to provide the user-facing feature described above, transferred only to the AI apps the user chooses to connect, not used for advertising, and not read by any human except the user, unless the user explicitly agrees, it is needed for security or to comply with law.</p>
+
+    <h2>Security</h2>
+    <p>All traffic uses HTTPS. Every request must carry the owner's secret access token or an OAuth access token the owner approved. Tokens are compared in constant time, and changing the secret immediately disconnects every AI app.</p>
+
+    <h2>Your choices and deletion</h2>
+    <ul>
+      <li>Revoke the app's access at any time at <a href="https://myaccount.google.com/connections" rel="noopener">myaccount.google.com/connections</a>. The stored refresh token stops working immediately.</li>
+      <li>Disconnect all AI apps by changing the server's <code>MCP_HTTP_TOKEN</code>.</li>
+      <li>Delete the stored sign-in by removing the Blob store in the Vercel project, or delete the whole deployment.</li>
+      <li>Ask your AI provider to delete conversations that contain your data, following its own process.</li>
+    </ul>
+
+    <h2>Children</h2>
+    <p>The app is not directed at children under 13 and is meant to be deployed by an adult for their own account.</p>
+
+    <h2>Changes</h2>
+    <p>Changes to this policy are published on this page and in the project's GitHub history, with a new effective date.</p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">Unofficial community project. Not made or supported by Google or Fitbit.</div>
+</footer>
+</body>
+</html>

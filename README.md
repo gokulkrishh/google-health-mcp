@@ -20,6 +20,8 @@ Click **Deploy with Vercel** above. Vercel copies this repo to your GitHub, crea
 
 Open `https://YOUR-APP.vercel.app/auth`. The first time, it shows a short checklist for creating a Google sign-in, with direct links and your app's exact redirect URI to copy. Then you add two values in Vercel, redeploy, reload the page and sign in with Google.
 
+You don't need Google's app verification for personal use. On the Google Auth Platform **Audience** page, click **Publish app** so it is "In production", because sign-ins in "Testing" expire after 7 days. Google then shows a "Google hasn't verified this app" screen at sign-in; click **Advanced → Go to (your app)**. Unverified apps work for up to 100 users. Full verification of health scopes needs a yearly security assessment, which isn't worth it for your own data. If a form asks for links, use `https://YOUR-APP.vercel.app` as the home page and `https://YOUR-APP.vercel.app/privacy` as the privacy policy.
+
 ### 3. Connect your AI app
 
 Add your server address, `https://YOUR-APP.vercel.app/mcp`, as a connector and click **Connect**. A page on your own server opens and asks for your `MCP_HTTP_TOKEN`; type it there and click **Allow access**. The token never goes into a chat, a URL or the app's settings.
