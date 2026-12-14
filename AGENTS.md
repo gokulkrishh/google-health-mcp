@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Read-only MCP server that exposes one person's Fitbit / Pixel Watch data from the **Google Health API v4** (`https://health.googleapis.com/v4/users/me/...`) to MCP clients such as Claude, ChatGPT and Grok. Single user, single Google account. TypeScript, Node 20+, `@modelcontextprotocol/sdk`, `zod`, `@vercel/blob`.
+Read-only MCP server that exposes one person's Fitbit / Pixel Watch data from the **Google Health API v4** (`https://health.googleapis.com/v4/users/me/...`) to MCP clients such as Claude, ChatGPT and Grok. Single user, single Google account. TypeScript, Node 26 (pinned to `26.x` for Vercel), `@modelcontextprotocol/sdk`, `zod`, `@vercel/blob`.
 
 ## Layout
 
