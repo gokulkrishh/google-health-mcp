@@ -45,6 +45,8 @@ interface StoredToken {
   access_token?: string;
   expiry_date?: number;
   scope?: string;
+  /** Set when Google issued a time-limited refresh token (Testing mode or time-based access). */
+  refresh_expires_at?: number;
 }
 
 /** The fixed public origin of a hosted deploy, used for the web sign-in redirect URI. */
@@ -148,7 +150,7 @@ async function loadStoredToken(): Promise<{ token: StoredToken; source: TokenSou
 
 async function saveRefreshToken(token: StoredToken): Promise<string> {
   if (USE_BLOB) {
-    await blobPut(BLOB_PATH, JSON.stringify({ refresh_token: token.refresh_token, scope: token.scope }), {
+    await blobPut(BLOB_PATH, JSON.stringify({ refresh_token: token.refresh_token, scope: token.scope, refresh_expires_at: token.refresh_expires_at }), {
       access: "private",
       allowOverwrite: true,
       contentType: "application/json",
@@ -175,12 +177,37 @@ async function postToken(params: Record<string, string>): Promise<Record<string,
   if (!res.ok) {
     if (body.error === "invalid_grant") {
       throw new AuthError(
-        "Google rejected the saved sign-in (it expired or was revoked). Apps in Testing mode get sign-ins that expire after 7 days. " + signInHint(),
+        "Google rejected the saved sign-in (it expired or was revoked). If this happens every 7 days, your Google Cloud app is still in Testing: " +
+          "open Google Auth Platform → Audience, click Publish app, then sign in again. " + signInHint(),
       );
     }
     throw new AuthError(`Token request failed: ${body.error ?? res.status} ${body.error_description ?? ""}`.trim());
   }
   return body;
+}
+
+/** Reads `refresh_token_expires_in` from a token response. Google only sends it for refresh tokens that will expire. */
+export function refreshExpiryFrom(body: Record<string, unknown>, now = Date.now()): number | undefined {
+  const seconds = Number(body.refresh_token_expires_in);
+  return Number.isFinite(seconds) && seconds > 0 ? now + seconds * 1000 : undefined;
+}
+
+/** Explains a time-limited sign-in and how to stop it expiring. Empty when the sign-in does not expire. */
+export function expiryWarning(refreshExpiresAt: number | undefined, now = Date.now()): string {
+  if (!refreshExpiresAt) return "";
+  const days = Math.max(0, Math.round((refreshExpiresAt - now) / 86_400_000));
+  const when = new Date(refreshExpiresAt).toISOString().slice(0, 10);
+  return (
+    `Google made this sign-in expire on ${when} (in about ${days} day${days === 1 ? "" : "s"}). ` +
+    "That happens when your Google Cloud app is in Testing. To stop it: open Google Auth Platform → Audience, click Publish app " +
+    "(no Google verification needed for your own account), then sign in again. If the app is already published, " +
+    "choose to keep access with no time limit on Google's consent screen."
+  );
+}
+
+/** When the saved sign-in expires, if Google said it would. */
+export async function signInExpiry(): Promise<number | undefined> {
+  return (await loadStoredToken())?.token.refresh_expires_at;
 }
 
 /** Holds the access token in memory and refreshes it from the stored refresh token on demand. */
@@ -252,7 +279,11 @@ export function startSignIn(redirectUri: string): SignInStart {
 }
 
 /** Exchanges the authorization code and saves the refresh token. Returns where it was saved and the granted scopes. */
-export async function completeSignIn(code: string, verifier: string, redirectUri: string): Promise<{ savedTo: string; scopes: string }> {
+export async function completeSignIn(
+  code: string,
+  verifier: string,
+  redirectUri: string,
+): Promise<{ savedTo: string; scopes: string; refreshExpiresAt?: number }> {
   const client = loadClient();
   const body = await postToken({
     grant_type: "authorization_code",
@@ -266,13 +297,15 @@ export async function completeSignIn(code: string, verifier: string, redirectUri
     throw new AuthError("Google did not return a refresh token. Remove the app at https://myaccount.google.com/connections and sign in again.");
   }
   const scope = String(body.scope ?? "");
+  const refreshExpiresAt = refreshExpiryFrom(body);
   const savedTo = await saveRefreshToken({
     refresh_token: body.refresh_token,
     access_token: accessTokenFrom(body),
     expiry_date: Date.now() + Number(body.expires_in ?? 3600) * 1000,
     scope,
+    refresh_expires_at: refreshExpiresAt,
   });
-  return { savedTo, scopes: scope.replaceAll(SCOPE_PREFIX, "") };
+  return { savedTo, scopes: scope.replaceAll(SCOPE_PREFIX, ""), refreshExpiresAt };
 }
 
 function openBrowser(url: string): void {
@@ -326,7 +359,9 @@ export async function runAuthFlow(): Promise<void> {
   console.error(`\nOpening your browser. If it does not open, visit:\n${url}\n`);
   const codePromise = waitForCode(state);
   openBrowser(url);
-  const { savedTo, scopes } = await completeSignIn(await codePromise, verifier, REDIRECT_URI);
+  const { savedTo, scopes, refreshExpiresAt } = await completeSignIn(await codePromise, verifier, REDIRECT_URI);
   console.error(`Saved sign-in to ${savedTo}`);
   console.error(`Granted scopes: ${scopes}`);
+  const warning = expiryWarning(refreshExpiresAt);
+  console.error(warning ? `\nWarning: ${warning}` : "This sign-in does not expire.");
 }

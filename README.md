@@ -22,6 +22,8 @@ Open `https://YOUR-APP.vercel.app/auth`. The first time, it shows a short checkl
 
 You don't need Google's app verification for personal use. On the Google Auth Platform **Audience** page, click **Publish app** so it is "In production", because sign-ins in "Testing" expire after 7 days. Google then shows a "Google hasn't verified this app" screen at sign-in; click **Advanced → Go to (your app)**. Unverified apps work for up to 100 users. Full verification of health scopes needs a yearly security assessment, which isn't worth it for your own data. If a form asks for links, use `https://YOUR-APP.vercel.app` as the home page and `https://YOUR-APP.vercel.app/privacy` as the privacy policy.
 
+Logged out every week? Your app is still in Testing, or you published it but haven't signed in since. Sign-ins made while the app was in Testing keep their 7-day limit. Publish the app, then sign in again at `/auth`. After sign-in, the page warns you if Google gave the sign-in an expiry date. Locally, `whoami` shows the same warning.
+
 ### 3. Connect your AI app
 
 Add your server address, `https://YOUR-APP.vercel.app/mcp`, as a connector and click **Connect**. A page on your own server opens and asks for your `MCP_HTTP_TOKEN`; type it there and click **Allow access**. The token never goes into a chat, a URL or the app's settings.

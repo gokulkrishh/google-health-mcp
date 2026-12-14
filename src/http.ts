@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { HealthClient } from "./api.js";
-import { completeSignIn, missingSetup, publicBaseUrl, requestedScopeIds, startSignIn } from "./auth.js";
+import { completeSignIn, expiryWarning, missingSetup, publicBaseUrl, requestedScopeIds, startSignIn } from "./auth.js";
 import { OAuthSigner, createOAuthRoutes } from "./oauth.js";
 import { createServer } from "./tools.js";
 import { escapeHtml, readForm, sameSecret, sendPage } from "./web.js";
@@ -35,7 +35,7 @@ function setupPage(missing: { googleClient: boolean; blobStore: boolean }): stri
     steps.push(`<li><b>Create a Google sign-in for this app</b> (about 5 minutes):<ol>
 <li><a href="https://console.cloud.google.com/projectcreate" rel="noopener">Create a Google Cloud project</a> (any name).</li>
 <li><a href="https://console.cloud.google.com/apis/library/health.googleapis.com" rel="noopener">Enable the Google Health API</a>.</li>
-<li>In <a href="https://console.cloud.google.com/auth/overview" rel="noopener">Google Auth Platform</a>: fill in <b>Branding</b> (any app name, your email). Under <b>Audience</b> choose <b>External</b>, add your Gmail as a test user, then click <b>Publish app</b> so the sign-in doesn't expire every 7 days.</li>
+<li>In <a href="https://console.cloud.google.com/auth/overview" rel="noopener">Google Auth Platform</a>: fill in <b>Branding</b> (any app name, your email). Under <b>Audience</b> choose <b>External</b>, add your Gmail as a test user, then click <b>Publish app</b> so the sign-in doesn't expire every 7 days. You don't need Google's verification for your own account; if Google asks you to verify, you can skip it.</li>
 <li>Under <b>Data Access</b>, add these scopes: ${scopes}.</li>
 <li>Under <b>Clients</b>, create a <b>Web application</b> client with this redirect URI (click to select): <code class="pick">${redirect}</code></li>
 </ol></li>
@@ -102,7 +102,8 @@ export function createMcpHttpHandler(rawToken = process.env.MCP_HTTP_TOKEN ?? ""
     if (!code) return sendPage(res, 400, "Sign-in failed", `<p>No authorization code was received.</p>${restart}`, clear);
 
     if (!base) return sendPage(res, 500, "Not configured", "<p>Set <code>PUBLIC_BASE_URL</code>.</p>", clear);
-    const { scopes } = await completeSignIn(code, saved.verifier, `${base}/oauth2callback`);
+    const { scopes, refreshExpiresAt } = await completeSignIn(code, saved.verifier, `${base}/oauth2callback`);
+    const warning = expiryWarning(refreshExpiresAt);
     client.resetAuth();
     let problem = "";
     try {
@@ -121,7 +122,8 @@ export function createMcpHttpHandler(rawToken = process.env.MCP_HTTP_TOKEN ?? ""
     const message = problem
       ? `<p>Signed in, but Google Health said: ${escapeHtml(problem)}</p>`
       : "<p>Your Google Health account is linked. AI apps you connect to this server can now read this data:</p>";
-    sendPage(res, 200, problem ? "Almost there" : "Connected", `${icon}${message}<div class="chips">${chips}</div><a class="button" href="/#connect-app">Connect an AI app</a>`, clear);
+    const expiry = warning ? `<p class="error">${escapeHtml(warning)}</p>` : "";
+    sendPage(res, 200, problem ? "Almost there" : "Connected", `${icon}${message}<div class="chips">${chips}</div>${expiry}<a class="button" href="/#connect-app">Connect an AI app</a>`, clear);
   }
 
   async function handleMcp(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {

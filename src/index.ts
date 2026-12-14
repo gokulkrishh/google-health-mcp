@@ -2,7 +2,7 @@
 import { createServer as createHttpServer } from "node:http";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { HealthClient } from "./api.js";
-import { runAuthFlow } from "./auth.js";
+import { expiryWarning, runAuthFlow, signInExpiry } from "./auth.js";
 import { MIN_TOKEN_LENGTH, createMcpHttpHandler } from "./http.js";
 import { createServer } from "./tools.js";
 
@@ -46,6 +46,7 @@ async function main(): Promise<void> {
       return;
     case "whoami":
       console.log(JSON.stringify(await new HealthClient().identity(), null, 2));
+      console.error(expiryWarning(await signInExpiry()) || "Google set no expiry date on the saved sign-in (sign-ins saved before this check show none either).");
       return;
     case "serve":
       if (flags.includes("--http")) return serveHttp();
